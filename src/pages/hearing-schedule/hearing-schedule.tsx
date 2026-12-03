@@ -170,7 +170,12 @@ export function HearingSchedule() {
       {phase.name === "pick" && day && (
         <>
           <BoardHeader subtitle={[day.summaries[0]?.hearingInfo.courtName, day.summaries[0]?.hearingInfo.courtHall]} />
-          <SessionPicker sessions={day.summaries} onSelect={(s: SessionSummary) => openSession(s.sessionId)} />
+          {/* A hall TV left on the list opens the first session by itself. */}
+          <SessionPicker
+            sessions={day.summaries}
+            onSelect={(s: SessionSummary) => openSession(s.sessionId)}
+            autoSelectAfter={3}
+          />
         </>
       )}
       {phase.name === "board" && session && (

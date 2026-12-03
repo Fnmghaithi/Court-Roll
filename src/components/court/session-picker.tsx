@@ -1,4 +1,5 @@
 import { CalendarClock, ClipboardList, Gavel } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
@@ -10,11 +11,39 @@ interface SessionPickerProps {
   onSelect: (session: SessionSummary) => void
   /** Show counts per status (clerk panel). */
   showStats?: boolean
+  /** Opens the first session by itself after this many seconds if nothing is chosen (hall TVs). */
+  autoSelectAfter?: number
+}
+
+/** "3 ثوانٍ", "ثانيتين", "ثانية واحدة". */
+function secondsLabel(n: number) {
+  if (n === 1) return "ثانية واحدة"
+  if (n === 2) return "ثانيتين"
+  return `${n} ثوانٍ`
 }
 
 /** Choose one of a day's sessions in a hall. */
-export function SessionPicker({ sessions, onSelect, showStats = false }: SessionPickerProps) {
+export function SessionPicker({ sessions, onSelect, showStats = false, autoSelectAfter }: SessionPickerProps) {
   const info = sessions[0]?.hearingInfo
+  const [secondsLeft, setSecondsLeft] = useState(autoSelectAfter)
+  const select = useRef(onSelect)
+  useEffect(() => {
+    select.current = onSelect
+  })
+
+  useEffect(() => {
+    if (!autoSelectAfter || sessions.length === 0) return
+    let left = autoSelectAfter
+    const id = setInterval(() => {
+      left -= 1
+      setSecondsLeft(left)
+      if (left <= 0) {
+        clearInterval(id)
+        select.current(sessions[0])
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [autoSelectAfter, sessions])
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -25,6 +54,11 @@ export function SessionPicker({ sessions, onSelect, showStats = false }: Session
             توجد {sessions.length} جلسات في {info.courtName} - {info.courtHall}
             <br />
             {info.hearingDay} | {info.hearingDate}
+          </p>
+        )}
+        {autoSelectAfter && secondsLeft !== undefined && secondsLeft > 0 && (
+          <p role="status" className="mt-3 text-sm font-medium text-gold">
+            تُفتح الجلسة الأولى تلقائياً بعد {secondsLabel(secondsLeft)}
           </p>
         )}
       </div>
