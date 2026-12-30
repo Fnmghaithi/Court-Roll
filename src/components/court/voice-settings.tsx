@@ -107,9 +107,30 @@ export function VoiceSettings() {
         </Select>
         <p className="text-xs text-muted-foreground">
           {settings.wording === "classic"
-            ? "«القضية رقم …، على …، على …، تُنْظَرُ الْآنَ»"
-            : "«تُنْظَرُ الآنَ الدَّعْوَى رَقْم … لِسَنَة …» مع التشكيل"}
+            ? settings.sayHall
+              ? "«القضية رقم …، على …، على …، في القاعة رقم …، تُنْظَرُ الْآنَ»"
+              : "«القضية رقم …، على …، على …، تُنْظَرُ الْآنَ»"
+            : settings.sayHall
+              ? "«تُنْظَرُ الآنَ الدَّعْوَى رَقْم … لِسَنَة … فِي القَاعَةِ رَقْم …» مع التشكيل"
+              : "«تُنْظَرُ الآنَ الدَّعْوَى رَقْم … لِسَنَة …» مع التشكيل"}
         </p>
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="voice-hall">ذكر القاعة</Label>
+        <Select
+          value={settings.sayHall ? "on" : "off"}
+          onValueChange={(value) => updateVoiceSettings({ sayHall: value === "on" })}
+        >
+          <SelectTrigger id="voice-hall" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="off">بدون (الافتراضي)</SelectItem>
+            <SelectItem value="on">«في القاعة رقم …» بعد رقم القضية</SelectItem>
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">يُحفظ الاختيار على هذا الجهاز.</p>
       </div>
 
       {settings.wording === "tashkeel" && (

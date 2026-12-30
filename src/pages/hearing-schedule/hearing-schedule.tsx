@@ -124,7 +124,8 @@ export function HearingSchedule() {
         // A case called in another of today's sessions: switch to that session, then announce.
         if (owner.sessionId !== currentRef.current) openSession(owner.sessionId)
         const courtCase = owner.cases.find((c) => c.caseId === caseId)
-        if (courtCase) announceCase(courtCase)
+        // The hall is only read out when the hall option is on in the voice settings.
+        if (courtCase) announceCase({ ...courtCase, hall: owner.hearingInfo.courtHall || owner.hallName })
       }
     },
     [openSession]

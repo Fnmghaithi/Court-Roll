@@ -83,6 +83,8 @@ A build can also set `VITE_TTS_ENGINE=supertonic`.
 - **الصيغة الحالية** (default): the original sentence, «القضية رقم …، على …، على …، تُنْظَرُ الْآنَ», with each part of the case number spelled out by the backend's `/js/tafqit.min.js`.
 - **الصيغة المشكولة**: «تُنْظَرُ الآنَ الدَّعْوَى رَقْم مِئَتَيْن وَعَشَرَة لِسَنَة أَلْفَيْن وَأَرْبَعَة وَعِشْرِين», spelled with full tashkeel in the pausal form announcers use, reading the case number, the parties' names, or both. Company-form abbreviations such as ش م م are left out of names so they aren't spelled letter by letter.
 
+**Hall (optional, off by default).** The voice settings' **ذكر القاعة** adds the hall after the case number, in either wording: «القضية رقم …، على …، على …، في القاعة رقم …، تُنْظَرُ الْآنَ», or «… فِي القَاعَةِ رَقْم …» in the vowelled wording. The number is taken from the hall's name (the last number in it, e.g. 6 in «قاعة محكمة الاستثمار 6»); a hall name with no number is read as is («في القاعة الكبرى»). Like the other voice settings, the choice is saved in that browser, so each hall's TV keeps its own.
+
 With Supertonic the settings also offer the language (Arabic, or English around the Arabic names), five male and five female voices, speed and quality. **تجربة الصوت** plays a test sentence.
 
 **Blocked sound.** Browsers may refuse to play sound on a page nobody has clicked. If an announcement is blocked, a button appears in the corner; one click enables sound and replays it. Running the TV browser in kiosk mode with autoplay allowed avoids this.

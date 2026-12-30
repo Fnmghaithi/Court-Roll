@@ -3,6 +3,14 @@ export interface AnnouncedCase {
   caseNumber: string
   plaintiff: string
   defendant: string
+  /** The hall's name, e.g. "قاعة محكمة الاستثمار 6". Only read when the hall option is on. */
+  hall?: string
+}
+
+/** The hall's number from its name ("قاعة محكمة الاستثمار 6" → 6), or null when it has none. */
+export function hallNumber(hall?: string) {
+  const digits = hall?.match(/\d+(?!.*\d)/)?.[0]
+  return digits ? Number.parseInt(digits, 10) : null
 }
 
 declare global {
@@ -25,7 +33,7 @@ export const WORDINGS: { value: Wording; label: string }[] = [
  * "القضية رقم <n>، على <n>، على <n>، تُنْظَرُ الْآنَ", with each part of the
  * case number spelled out by the backend's tafqit.min.js.
  */
-export function classicAnnouncement(caseNumber: string) {
+export function classicAnnouncement(caseNumber: string, hall?: string) {
   const convert = (num: number) => {
     if (typeof window.tafqit === "function") {
       try {
@@ -48,6 +56,11 @@ export function classicAnnouncement(caseNumber: string) {
       result += convert(num)
       if (i < parts.length - 1) result += "، على "
     }
+  }
+  // Optional: "، في القاعة رقم <n>" after the case number (or the hall's name when it has no number).
+  if (hall) {
+    const n = hallNumber(hall)
+    result += n !== null ? `، في القاعة رقم ${convert(n)}` : `، في ${hall}`
   }
   return result + "، تُنْظَرُ الْآنَ"
 }
@@ -196,24 +209,36 @@ export function buildAnnouncement(
   const defendant = speakableParties(courtCase.defendant)
   const withNumber = mode !== "parties"
   const withParties = mode !== "number"
+  const hallNo = courtCase.hall ? hallNumber(courtCase.hall) : null
 
   if (lang === "en") {
     const parsed = parseCaseNumber(courtCase.caseNumber)
     const number = parsed
       ? `${numberToEnglishWords(parsed.number)}, of ${numberToEnglishWords(parsed.year)}`
       : courtCase.caseNumber
-    if (!withParties) return [{ lang: "en", text: `Now being heard: case number ${number}.` }]
+    const inHall = hallNo !== null ? `, in hall number ${numberToEnglishWords(hallNo)}` : ""
+    if (!withParties) return [{ lang: "en", text: `Now being heard: case number ${number}${inHall}.` }]
     return [
-      { lang: "en", text: withNumber ? `Now being heard: case number ${number}. The appellant:` : "Now being heard. The appellant:" },
+      {
+        lang: "en",
+        text: withNumber
+          ? `Now being heard: case number ${number}${inHall}. The appellant:`
+          : `Now being heard${inHall}. The appellant:`,
+      },
       { lang: "ar", text: `${plaintiff}.` },
       { lang: "en", text: "The appellee:" },
       { lang: "ar", text: `${defendant}.` },
     ]
   }
 
+  const inHall = !courtCase.hall
+    ? ""
+    : hallNo !== null
+      ? ` فِي القَاعَةِ رَقْم ${numberToArabicWords(hallNo)}`
+      : ` فِي ${courtCase.hall}`
   const opening = withNumber
-    ? `تُنْظَرُ الآنَ الدَّعْوَى ${speakableCaseNumber(courtCase.caseNumber)}.`
-    : "تُنْظَرُ الآنَ الدَّعْوَى."
+    ? `تُنْظَرُ الآنَ الدَّعْوَى ${speakableCaseNumber(courtCase.caseNumber)}${inHall}.`
+    : `تُنْظَرُ الآنَ الدَّعْوَى${inHall}.`
   const parties = withParties ? [`المستأنف: ${plaintiff}.`, `المستأنف ضده: ${defendant}.`] : []
   return [{ lang: "ar", text: [opening, ...parties].join(" ") }]
 }

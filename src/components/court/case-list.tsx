@@ -37,9 +37,10 @@ function formatCaseCount(count: number) {
   return `${count} قضية`
 }
 
-// Shared column template so the header lines up with the rows.
+// Shared column template so the header lines up with the rows. The case number never
+// wraps, so its column is at least as wide as the longest number (e.g. 2024/7103/1005).
 const COLUMNS =
-  "md:grid md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_10rem] md:items-center md:gap-6"
+  "md:grid md:grid-cols-[2.5rem_minmax(10.5rem,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_10rem] md:items-center md:gap-6"
 
 export function CaseList({
   cases,

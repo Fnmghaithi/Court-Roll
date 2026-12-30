@@ -39,6 +39,8 @@ export interface VoiceSettings {
   wording: Wording
   /** Vowelled wording: whether a call reads the case number, the parties, or both. */
   mode: CallMode
+  /** Both wordings: add "في القاعة رقم …" after the case number. Off by default. */
+  sayHall: boolean
   /** Supertonic, vowelled wording: Arabic, or English around the Arabic names. */
   lang: AnnouncementLanguage
   /** Supertonic voice. */
@@ -52,6 +54,7 @@ export interface VoiceSettings {
 export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
   wording: "classic",
   mode: "both",
+  sayHall: false,
   lang: "ar",
   voice: "M1",
   speed: 1.05,
@@ -100,6 +103,7 @@ function readSettings(): VoiceSettings {
     return {
       wording: s.wording === "tashkeel" ? "tashkeel" : "classic",
       mode: s.mode === "number" || s.mode === "parties" ? s.mode : "both",
+      sayHall: s.sayHall === true,
       lang: s.lang === "en" ? "en" : "ar",
       voice: VOICES.includes(s.voice) ? s.voice : DEFAULT_VOICE_SETTINGS.voice,
       speed: Math.min(SPEED_RANGE.max, Math.max(SPEED_RANGE.min, Number(s.speed) || DEFAULT_VOICE_SETTINGS.speed)),
@@ -321,10 +325,11 @@ function speak(segments: SpeechSegment[]) {
 
 /** The segments to speak for a case, following the wording settings. */
 export function announcementFor(courtCase: AnnouncedCase, settings = snapshot.settings): SpeechSegment[] {
-  if (settings.wording === "classic") return [{ lang: "ar", text: classicAnnouncement(courtCase.caseNumber) }]
+  const hall = settings.sayHall ? courtCase.hall?.trim() || undefined : undefined
+  if (settings.wording === "classic") return [{ lang: "ar", text: classicAnnouncement(courtCase.caseNumber, hall) }]
   // The browser voice is Arabic only, so English applies to Supertonic.
   const lang = TTS_ENGINE === "supertonic" ? settings.lang : "ar"
-  return buildAnnouncement(courtCase, lang, settings.mode)
+  return buildAnnouncement({ ...courtCase, hall }, lang, settings.mode)
 }
 
 /** Announces a case now being heard, if announcements are on. */
