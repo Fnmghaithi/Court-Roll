@@ -81,7 +81,7 @@ A build can also set `VITE_TTS_ENGINE=supertonic`.
 **Wording.** Chosen in the voice settings and remembered per browser:
 
 - **الصيغة الحالية** (default): the original sentence, «القضية رقم …، على …، على …، تُنْظَرُ الْآنَ», with each part of the case number spelled out by the backend's `/js/tafqit.min.js`.
-- **الصيغة المشكولة**: «تُنْظَرُ الآنَ الدَّعْوَى رَقْم مِئَتَيْن وَعَشَرَة لِسَنَة أَلْفَيْن وَأَرْبَعَة وَعِشْرِين», spelled with full tashkeel in the pausal form announcers use, reading the case number, the parties' names, or both. Company-form abbreviations such as ش م م are left out of names so they aren't spelled letter by letter.
+- **الصيغة المشكولة**: «تُنْظَرُ الآنَ الدَّعْوَى رَقْم مِئَتَيْن وَعَشَرَة عَلَى سَبْعَة آلَاف وَمِئَة وَثَلَاثَة لِسَنَة أَلْفَيْن وَأَرْبَعَة وَعِشْرِين» (number, case type, year, as in the original sentence), spelled with full tashkeel in the pausal form announcers use, reading the case number, the parties' names, or both. Company-form abbreviations such as ش م م are left out of names so they aren't spelled letter by letter.
 
 **Hall (optional, off by default).** The voice settings' **ذكر القاعة** adds the hall after the case number, in either wording: «القضية رقم …، على …، على …، في القاعة رقم …، تُنْظَرُ الْآنَ», or «… فِي القَاعَةِ رَقْم …» in the vowelled wording. The number is taken from the hall's name (the last number in it, e.g. 6 in «قاعة محكمة الاستثمار 6»); a hall name with no number is read as is («في القاعة الكبرى»). Like the other voice settings, the choice is saved in that browser, so each hall's TV keeps its own.
 

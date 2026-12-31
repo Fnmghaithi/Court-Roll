@@ -159,17 +159,21 @@ export function numberToEnglishWords(n: number): string {
   return rest < 100 ? `${head} and ${englishBelowHundred(rest)}` : `${head} ${englishBelowThousand(rest)}`
 }
 
+/** "210/7103/2024" → number 210, case type 7103, year 2024. */
 function parseCaseNumber(caseNumber: string) {
-  const parts = caseNumber.split("/").map((p) => Number.parseInt(p, 10))
-  const [number, , year] = parts
-  return parts.length === 3 && Number.isFinite(number) && Number.isFinite(year) ? { number, year } : null
+  const parts = caseNumber.replace(/\*/g, "").split("/").map((p) => Number.parseInt(p, 10))
+  const [number, type, year] = parts
+  return parts.length === 3 && [number, type, year].every(Number.isFinite) ? { number, type, year } : null
 }
 
-/** Spoken form of a case number like "210/7103/2024": "رَقْم مِئَتَيْن وَعَشَرَة لِسَنَة أَلْفَيْن وَأَرْبَعَة وَعِشْرِين". */
+/**
+ * Spoken form of a case number like "210/7103/2024", in the same order as the original
+ * sentence (number, case type, year): "رَقْم مِئَتَيْن وَعَشَرَة عَلَى سَبْعَة آلَاف وَمِئَة وَثَلَاثَة لِسَنَة أَلْفَيْن وَأَرْبَعَة وَعِشْرِين".
+ */
 export function speakableCaseNumber(caseNumber: string) {
   const parsed = parseCaseNumber(caseNumber)
   return parsed
-    ? `رَقْم ${numberToArabicWords(parsed.number)} لِسَنَة ${numberToArabicWords(parsed.year)}`
+    ? `رَقْم ${numberToArabicWords(parsed.number)} عَلَى ${numberToArabicWords(parsed.type)} لِسَنَة ${numberToArabicWords(parsed.year)}`
     : `رَقْم ${caseNumber}`
 }
 
@@ -214,7 +218,7 @@ export function buildAnnouncement(
   if (lang === "en") {
     const parsed = parseCaseNumber(courtCase.caseNumber)
     const number = parsed
-      ? `${numberToEnglishWords(parsed.number)}, of ${numberToEnglishWords(parsed.year)}`
+      ? `${numberToEnglishWords(parsed.number)}, ${numberToEnglishWords(parsed.type)}, of ${numberToEnglishWords(parsed.year)}`
       : courtCase.caseNumber
     const inHall = hallNo !== null ? `, in hall number ${numberToEnglishWords(hallNo)}` : ""
     if (!withParties) return [{ lang: "en", text: `Now being heard: case number ${number}${inHall}.` }]
